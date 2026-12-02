@@ -101,7 +101,7 @@ body {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -113,6 +113,11 @@ label {
   font-size: 13px;
   color: var(--accent);
   font-weight: 600;
+}
+
+.input-action-row {
+  display: flex;
+  gap: 8px;
 }
 
 input,
@@ -130,6 +135,44 @@ select {
 input:focus,
 select:focus {
   border-color: var(--primary);
+}
+
+.btn-secondary {
+  flex-shrink: 0;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nickname-badge {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #dcfce7;
+  font-size: 13px;
+}
+
+.nickname-badge.error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fee2e2;
 }
 
 .hint {
