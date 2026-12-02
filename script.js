@@ -1,4 +1,3 @@
-// Contoh data katalog sesuai struktur kolom spreadsheet & tangkapan layar Digiflazz
 const KATALOG_PRODUK = [
   {
     kode_produk: "FF12",
@@ -56,13 +55,22 @@ const KATALOG_PRODUK = [
   }
 ];
 
+// Isi URL endpoint backend/API cek nickname jika sudah ada.
+// Biarkan kosong ("") untuk memakai mode simulasi lokal.
+const CEK_NICKNAME_ENDPOINT = "";
+
 let selectedProduct = null;
+let checkedNickname = "";
+let checkedUserId = "";
 
 const gameSelect = document.getElementById("gameSelect");
 const userIdInput = document.getElementById("userIdInput");
+const checkNickBtn = document.getElementById("checkNickBtn");
+const nicknameBox = document.getElementById("nicknameBox");
 const productGrid = document.getElementById("productGrid");
 const sumGame = document.getElementById("sumGame");
 const sumUserId = document.getElementById("sumUserId");
+const sumNickname = document.getElementById("sumNickname");
 const sumProduct = document.getElementById("sumProduct");
 const sumSku = document.getElementById("sumSku");
 const sumPrice = document.getElementById("sumPrice");
@@ -72,6 +80,68 @@ const orderResult = document.getElementById("orderResult");
 function formatRupiah(angka) {
   return "Rp " + Number(angka).toLocaleString("id-ID");
 }
+
+function showNicknameStatus(message, isError) {
+  nicknameBox.innerHTML = message;
+  nicknameBox.classList.remove("hidden", "error");
+  if (isError) {
+    nicknameBox.classList.add("error");
+  }
+}
+
+async function fetchFreeFireNickname(userId) {
+  if (CEK_NICKNAME_ENDPOINT) {
+    const response = await fetch(CEK_NICKNAME_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ game: "FREE FIRE", user_id: userId })
+    });
+    const data = await response.json();
+    if (!data.success || !data.nickname) {
+      throw new Error(data.message || "Nickname tidak ditemukan.");
+    }
+    return data.nickname;
+  }
+
+  // Mode simulasi lokal bila belum menghubungkan API cek nickname asli
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  if (!/^\d{5,15}$/.test(userId)) {
+    throw new Error("Format User ID FF tidak valid (gunakan 5–15 digit angka).");
+  }
+  const suffix = userId.slice(-4);
+  return `PAPARA_FF_${suffix}`;
+}
+
+checkNickBtn.addEventListener("click", async () => {
+  const userId = userIdInput.value.trim();
+
+  if (!userId) {
+    checkedNickname = "";
+    checkedUserId = "";
+    updateSummary();
+    showNicknameStatus("Masukkan User ID Free Fire terlebih dahulu.", true);
+    return;
+  }
+
+  checkNickBtn.disabled = true;
+  checkNickBtn.textContent = "Mengecek...";
+  showNicknameStatus("Sedang mengecek nickname akun Free Fire...", false);
+
+  try {
+    const nickname = await fetchFreeFireNickname(userId);
+    checkedNickname = nickname;
+    checkedUserId = userId;
+    showNicknameStatus(`Nickname ditemukan: <strong>${nickname}</strong>`, false);
+  } catch (err) {
+    checkedNickname = "";
+    checkedUserId = "";
+    showNicknameStatus(err.message || "Gagal mengecek nickname.", true);
+  } finally {
+    checkNickBtn.disabled = false;
+    checkNickBtn.textContent = "Cek Nickname";
+    updateSummary();
+  }
+});
 
 function renderProducts() {
   const activeBrand = gameSelect.value;
@@ -108,8 +178,15 @@ function renderProducts() {
 }
 
 function updateSummary() {
+  const currentUserId = userIdInput.value.trim();
   sumGame.textContent = gameSelect.value;
-  sumUserId.textContent = userIdInput.value.trim() || "-";
+  sumUserId.textContent = currentUserId || "-";
+
+  if (checkedNickname && checkedUserId === currentUserId) {
+    sumNickname.textContent = checkedNickname;
+  } else {
+    sumNickname.textContent = currentUserId ? "Belum dicek" : "-";
+  }
 
   if (selectedProduct) {
     sumProduct.textContent = selectedProduct.nama_produk;
@@ -122,9 +199,19 @@ function updateSummary() {
   }
 }
 
-userIdInput.addEventListener("input", updateSummary);
+userIdInput.addEventListener("input", () => {
+  if (userIdInput.value.trim() !== checkedUserId) {
+    checkedNickname = "";
+    nicknameBox.classList.add("hidden");
+  }
+  updateSummary();
+});
+
 gameSelect.addEventListener("change", () => {
   selectedProduct = null;
+  checkedNickname = "";
+  checkedUserId = "";
+  nicknameBox.classList.add("hidden");
   renderProducts();
   updateSummary();
 });
@@ -143,17 +230,18 @@ orderBtn.addEventListener("click", () => {
   }
 
   const laba = selectedProduct.harga_jual - selectedProduct.harga_awal;
+  const nicknameFinal = checkedNickname && checkedUserId === userId ? checkedNickname : "-";
 
-  // Payload contoh yang nantinya dikirim backend ke Digiflazz
   const payloadSimulasi = {
     buyer_sku_code: selectedProduct.kode_produk,
     customer_no: userId,
+    nickname: nicknameFinal,
     ref_id: "TRX-" + Date.now()
   };
 
   showResult(
     `<strong>Simulasi Order Siap!</strong><br>
-     Tujuan: <b>${userId}</b> | Item: <b>${selectedProduct.nama_produk}</b> (${selectedProduct.kode_produk})<br>
+     Tujuan: <b>${userId}</b> (${nicknameFinal}) | Item: <b>${selectedProduct.nama_produk}</b> (${selectedProduct.kode_produk})<br>
      Harga Jual: <b>${formatRupiah(selectedProduct.harga_jual)}</b> | Modal: ${formatRupiah(selectedProduct.harga_awal)} | Estimasi Laba: <b>${formatRupiah(laba)}</b><br>
      Data kirim ke backend: <code>${JSON.stringify(payloadSimulasi)}</code>`,
     false
