@@ -1,56 +1,11 @@
 const KATALOG_PRODUK = [
   {
-    kode_produk: "FF12",
+    kode_produk: "ff12",
     brand: "FREE FIRE",
     nama_produk: "Free Fire 12 Diamond",
     nama_seller: "Nekomon Topup",
     harga_awal: 1591,
-    harga_jual: 2500,
-    status: true
-  },
-  {
-    kode_produk: "FF50",
-    brand: "FREE FIRE",
-    nama_produk: "Free Fire 50 Diamond",
-    nama_seller: "Serisana Payment",
-    harga_awal: 4840,
-    harga_jual: 6500,
-    status: true
-  },
-  {
-    kode_produk: "FF70",
-    brand: "FREE FIRE",
-    nama_produk: "Free Fire 70 Diamond",
-    nama_seller: "Serisana Payment",
-    harga_awal: 7000,
-    harga_jual: 9000,
-    status: true
-  },
-  {
-    kode_produk: "FF100",
-    brand: "FREE FIRE",
-    nama_produk: "Free Fire 100 Diamond",
-    nama_seller: "Serisana Payment",
-    harga_awal: 10000,
-    harga_jual: 12500,
-    status: true
-  },
-  {
-    kode_produk: "FF140",
-    brand: "FREE FIRE",
-    nama_produk: "Free Fire 140 Diamond",
-    nama_seller: "Serisana Payment",
-    harga_awal: 13940,
-    harga_jual: 16500,
-    status: true
-  },
-  {
-    kode_produk: "FF355",
-    brand: "FREE FIRE",
-    nama_produk: "Free Fire 355 Diamond",
-    nama_seller: "Serisana Payment",
-    harga_awal: 33500,
-    harga_jual: 37500,
+    harga_jual: 1611,
     status: true
   }
 ];
