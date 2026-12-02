@@ -12,7 +12,7 @@
       <div>
         <span class="badge">TOP UP OTOMATIS</span>
         <h1>PAPARA Top Up</h1>
-        <p class="subtitle">Pilih game, masukkan ID akun, dan selesaikan pesanan dengan cepat.</p>
+        <p class="subtitle">Pilih game, cek username, masukkan nominal, dan selesaikan pesanan.</p>
       </div>
     </header>
 
@@ -33,13 +33,19 @@
 
         <div class="form-group">
           <label for="userIdInput">User ID (Player ID)</label>
-          <input
-            type="text"
-            id="userIdInput"
-            placeholder="Contoh: 123456789"
-            inputmode="numeric"
-          />
-          <small class="hint">Pastikan User ID sudah benar sebelum melanjutkan pesanan.</small>
+          <div class="input-action-row">
+            <input
+              type="text"
+              id="userIdInput"
+              placeholder="Contoh: 9450165380"
+              inputmode="numeric"
+            />
+            <button id="checkNickBtn" class="btn-secondary" type="button">
+              Cek Nickname
+            </button>
+          </div>
+          <small class="hint">Pastikan User ID sudah benar dan cek nickname sebelum order.</small>
+          <div id="nicknameBox" class="nickname-badge hidden"></div>
         </div>
       </section>
 
@@ -68,6 +74,10 @@
           <div class="summary-row">
             <span>User ID</span>
             <strong id="sumUserId">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Nickname FF</span>
+            <strong id="sumNickname">-</strong>
           </div>
           <div class="summary-row">
             <span>Item</span>
