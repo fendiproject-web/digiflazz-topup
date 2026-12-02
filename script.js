@@ -1,128 +1,172 @@
-// Ganti URL ini dengan URL Backend/Server perantara kamu (misalnya Node.js / PHP / Cloudflare Worker)
-// yang sudah terhubung ke API DigiFlazz
-const BACKEND_TOPUP_URL = "";
-
-// Daftar produk contoh (sesuaikan buyer_sku_code dengan daftar harga di akun DigiFlazz kamu)
-const FF_PRODUCTS = [
-  { sku: "ff5", name: "5 Diamonds", price: 1200 },
-  { sku: "ff12", name: "12 Diamonds", price: 2300 },
-  { sku: "ff50", name: "50 Diamonds", price: 7800 },
-  { sku: "ff70", name: "70 Diamonds", price: 10500 },
-  { sku: "ff140", name: "140 Diamonds", price: 20500 },
-  { sku: "ff355", name: "355 Diamonds", price: 50500 }
+// Contoh data katalog sesuai struktur kolom spreadsheet & tangkapan layar Digiflazz
+const KATALOG_PRODUK = [
+  {
+    kode_produk: "FF12",
+    brand: "FREE FIRE",
+    nama_produk: "Free Fire 12 Diamond",
+    nama_seller: "Nekomon Topup",
+    harga_awal: 1591,
+    harga_jual: 2500,
+    status: true
+  },
+  {
+    kode_produk: "FF50",
+    brand: "FREE FIRE",
+    nama_produk: "Free Fire 50 Diamond",
+    nama_seller: "Serisana Payment",
+    harga_awal: 4840,
+    harga_jual: 6500,
+    status: true
+  },
+  {
+    kode_produk: "FF70",
+    brand: "FREE FIRE",
+    nama_produk: "Free Fire 70 Diamond",
+    nama_seller: "Serisana Payment",
+    harga_awal: 7000,
+    harga_jual: 9000,
+    status: true
+  },
+  {
+    kode_produk: "FF100",
+    brand: "FREE FIRE",
+    nama_produk: "Free Fire 100 Diamond",
+    nama_seller: "Serisana Payment",
+    harga_awal: 10000,
+    harga_jual: 12500,
+    status: true
+  },
+  {
+    kode_produk: "FF140",
+    brand: "FREE FIRE",
+    nama_produk: "Free Fire 140 Diamond",
+    nama_seller: "Serisana Payment",
+    harga_awal: 13940,
+    harga_jual: 16500,
+    status: true
+  },
+  {
+    kode_produk: "FF355",
+    brand: "FREE FIRE",
+    nama_produk: "Free Fire 355 Diamond",
+    nama_seller: "Serisana Payment",
+    harga_awal: 33500,
+    harga_jual: 37500,
+    status: true
+  }
 ];
-
-const openFfOrderBtn = document.getElementById("openFfOrder");
-const orderPanel = document.getElementById("orderPanel");
-const closeOrderBtn = document.getElementById("closeOrderBtn");
-const playerIdInput = document.getElementById("playerId");
-const nominalGrid = document.getElementById("nominalGrid");
-const selectedItemNameEl = document.getElementById("selectedItemName");
-const selectedSkuEl = document.getElementById("selectedSku");
-const selectedPriceEl = document.getElementById("selectedPrice");
-const submitOrderBtn = document.getElementById("submitOrderBtn");
-const topupForm = document.getElementById("topupForm");
-const orderResultEl = document.getElementById("orderResult");
 
 let selectedProduct = null;
 
-function formatRupiah(amount) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0
-  }).format(amount);
+const gameSelect = document.getElementById("gameSelect");
+const userIdInput = document.getElementById("userIdInput");
+const productGrid = document.getElementById("productGrid");
+const sumGame = document.getElementById("sumGame");
+const sumUserId = document.getElementById("sumUserId");
+const sumProduct = document.getElementById("sumProduct");
+const sumSku = document.getElementById("sumSku");
+const sumPrice = document.getElementById("sumPrice");
+const orderBtn = document.getElementById("orderBtn");
+const orderResult = document.getElementById("orderResult");
+
+function formatRupiah(angka) {
+  return "Rp " + Number(angka).toLocaleString("id-ID");
 }
 
-function renderNominals() {
-  nominalGrid.innerHTML = "";
+function renderProducts() {
+  const activeBrand = gameSelect.value;
+  const filtered = KATALOG_PRODUK.filter((item) => item.brand === activeBrand);
 
-  FF_PRODUCTS.forEach((item) => {
+  productGrid.innerHTML = "";
+
+  filtered.forEach((item) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "nominal-item";
+    btn.className = "product-item";
+    btn.disabled = !item.status;
+
+    if (selectedProduct && selectedProduct.kode_produk === item.kode_produk) {
+      btn.classList.add("active");
+    }
+
     btn.innerHTML = `
-      <span class="nominal-name">${item.name}</span>
-      <span class="nominal-price">${formatRupiah(item.price)}</span>
+      <div>
+        <div class="product-name">${item.nama_produk}</div>
+        <div class="product-meta">SKU: ${item.kode_produk} • ${item.status ? "Tersedia" : "Gangguan"}</div>
+      </div>
+      <div class="product-price">${formatRupiah(item.harga_jual)}</div>
     `;
 
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".nominal-item").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
       selectedProduct = item;
-      selectedItemNameEl.textContent = item.name;
-      selectedSkuEl.textContent = item.sku;
-      selectedPriceEl.textContent = formatRupiah(item.price);
-      validateForm();
+      renderProducts();
+      updateSummary();
     });
 
-    nominalGrid.appendChild(btn);
+    productGrid.appendChild(btn);
   });
 }
 
-function validateForm() {
-  const hasId = playerIdInput.value.trim().length >= 5;
-  submitOrderBtn.disabled = !(hasId && selectedProduct);
+function updateSummary() {
+  sumGame.textContent = gameSelect.value;
+  sumUserId.textContent = userIdInput.value.trim() || "-";
+
+  if (selectedProduct) {
+    sumProduct.textContent = selectedProduct.nama_produk;
+    sumSku.textContent = selectedProduct.kode_produk;
+    sumPrice.textContent = formatRupiah(selectedProduct.harga_jual);
+  } else {
+    sumProduct.textContent = "Belum dipilih";
+    sumSku.textContent = "-";
+    sumPrice.textContent = "Rp 0";
+  }
 }
 
-openFfOrderBtn.addEventListener("click", () => {
-  orderPanel.classList.remove("hidden");
-  orderPanel.setAttribute("aria-hidden", "false");
-  orderPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-  playerIdInput.focus();
+userIdInput.addEventListener("input", updateSummary);
+gameSelect.addEventListener("change", () => {
+  selectedProduct = null;
+  renderProducts();
+  updateSummary();
 });
 
-closeOrderBtn.addEventListener("click", () => {
-  orderPanel.classList.add("hidden");
-  orderPanel.setAttribute("aria-hidden", "true");
-});
+orderBtn.addEventListener("click", () => {
+  const userId = userIdInput.value.trim();
 
-playerIdInput.addEventListener("input", validateForm);
-
-topupForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!selectedProduct) return;
-
-  const customerNo = playerIdInput.value.trim();
-  const refId = `FF-${Date.now()}`;
-
-  orderResultEl.classList.remove("hidden", "error");
-  orderResultEl.textContent = "Memproses pesanan...";
-  submitOrderBtn.disabled = true;
-
-  // Mode simulasi lokal jika BACKEND_TOPUP_URL belum diisi
-  if (!BACKEND_TOPUP_URL) {
-    setTimeout(() => {
-      orderResultEl.textContent =
-        `Simulasi Order Siap! ID: ${customerNo} | Item: ${selectedProduct.name} (${selectedProduct.sku}) | Ref: ${refId}. Hubungkan BACKEND_TOPUP_URL untuk menembak API DigiFlazz.`;
-      submitOrderBtn.disabled = false;
-    }, 500);
+  if (!userId) {
+    showResult("Masukkan User ID terlebih dahulu.", true);
     return;
   }
 
-  try {
-    const response = await fetch(BACKEND_TOPUP_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        buyer_sku_code: selectedProduct.sku,
-        customer_no: customerNo,
-        ref_id: refId
-      })
-    });
-
-    const result = await response.json();
-    if (!response.ok) {
-      throw new Error(result.message || "Gagal memproses transaksi");
-    }
-
-    orderResultEl.textContent = `Status: ${result.status || "Diproses"} | Ref ID: ${refId}`;
-  } catch (err) {
-    orderResultEl.classList.add("error");
-    orderResultEl.textContent = `Terjadi kesalahan: ${err.message}`;
-  } finally {
-    validateForm();
+  if (!selectedProduct) {
+    showResult("Pilih nominal diamond terlebih dahulu.", true);
+    return;
   }
+
+  const laba = selectedProduct.harga_jual - selectedProduct.harga_awal;
+
+  // Payload contoh yang nantinya dikirim backend ke Digiflazz
+  const payloadSimulasi = {
+    buyer_sku_code: selectedProduct.kode_produk,
+    customer_no: userId,
+    ref_id: "TRX-" + Date.now()
+  };
+
+  showResult(
+    `<strong>Simulasi Order Siap!</strong><br>
+     Tujuan: <b>${userId}</b> | Item: <b>${selectedProduct.nama_produk}</b> (${selectedProduct.kode_produk})<br>
+     Harga Jual: <b>${formatRupiah(selectedProduct.harga_jual)}</b> | Modal: ${formatRupiah(selectedProduct.harga_awal)} | Estimasi Laba: <b>${formatRupiah(laba)}</b><br>
+     Data kirim ke backend: <code>${JSON.stringify(payloadSimulasi)}</code>`,
+    false
+  );
 });
 
-renderNominals();
+function showResult(html, isError) {
+  orderResult.innerHTML = html;
+  orderResult.classList.remove("hidden", "error");
+  if (isError) {
+    orderResult.classList.add("error");
+  }
+}
+
+renderProducts();
+updateSummary();
