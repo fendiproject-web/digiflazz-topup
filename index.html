@@ -3,133 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PAPARA Top Up - Game & Voucher</title>
+  <title>Top Up Game — PAPARA</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-dot"></div>
+  <div class="app-container">
+    <header class="topbar">
       <div>
-        <span class="brand-name">PAPARA TOPUP</span>
-        <span class="brand-tag">Proses Otomatis 24 Jam</span>
+        <span class="badge">TOP UP OTOMATIS</span>
+        <h1>PAPARA Top Up</h1>
+        <p class="subtitle">Pilih game, masukkan ID akun, dan selesaikan pesanan dengan cepat.</p>
       </div>
-    </div>
-    <span class="status-pill">Online</span>
-  </header>
+    </header>
 
-  <main class="container">
-    <!-- Hero Banner -->
-    <section class="hero-card">
-      <span class="hero-badge">Instant Delivery</span>
-      <h1>Top Up Game Cepat &amp; Aman</h1>
-      <p>Pilih game favoritmu di bawah ini untuk langsung melakukan pengisian diamond secara otomatis.</p>
-    </section>
-
-    <!-- Daftar Game -->
-    <section class="section-block">
-      <div class="section-header">
-        <h2>Pilih Game</h2>
-        <span class="section-count">1 Tersedia</span>
-      </div>
-
-      <div class="game-grid">
-        <button
-          type="button"
-          class="game-card"
-          id="openFfOrder"
-          data-game="Free Fire"
-          aria-label="Top Up Free Fire"
-        >
-          <div class="game-thumb-wrap">
-            <img
-              src="https://lh3.googleusercontent.com/d/1AEGtrrJC3LzNOy6O0PzxGCGA89C9hrpd"
-              alt="Free Fire"
-              class="game-thumb"
-              loading="lazy"
-            />
-            <span class="game-badge">Otomatis</span>
-          </div>
-          <div class="game-info">
-            <span class="game-publisher">Garena</span>
-            <h3 class="game-title">Free Fire</h3>
-            <span class="game-cta">Top Up Sekarang &rarr;</span>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- Panel Order Top Up Free Fire (Terbuka saat kotak diklik) -->
-    <section id="orderPanel" class="order-panel hidden" aria-hidden="true">
-      <div class="order-header">
-        <div class="order-game-meta">
-          <img
-            src="https://lh3.googleusercontent.com/d/1AEGtrrJC3LzNOy6O0PzxGCGA89C9hrpd"
-            alt="Free Fire"
-            class="order-mini-thumb"
-          />
-          <div>
-            <span class="order-subtitle">Form Top Up</span>
-            <h3>Free Fire Diamond</h3>
-          </div>
+    <main class="grid-layout">
+      <!-- Langkah 1: Data Akun -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step">1</span>
+          <h2>Masukkan Data Akun</h2>
         </div>
-        <button type="button" id="closeOrderBtn" class="close-btn" aria-label="Tutup form">&times;</button>
-      </div>
 
-      <form id="topupForm" class="order-form">
-        <!-- Langkah 1: ID Player -->
-        <div class="form-step">
-          <label for="playerId" class="step-label">
-            <span class="step-num">1</span> Masukkan Player ID
-          </label>
+        <div class="form-group">
+          <label for="gameSelect">Pilih Game</label>
+          <select id="gameSelect">
+            <option value="FREE FIRE">Free Fire</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="userIdInput">User ID (Player ID)</label>
           <input
             type="text"
-            id="playerId"
-            name="playerId"
-            inputmode="numeric"
+            id="userIdInput"
             placeholder="Contoh: 123456789"
-            required
+            inputmode="numeric"
           />
-          <small class="hint">Buka profil Free Fire kamu, lalu salin angka ID di bawah nickname.</small>
+          <small class="hint">Pastikan User ID sudah benar sebelum melanjutkan pesanan.</small>
+        </div>
+      </section>
+
+      <!-- Langkah 2: Pilih Nominal -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step">2</span>
+          <h2>Pilih Nominal Diamond</h2>
         </div>
 
-        <!-- Langkah 2: Pilih Nominal -->
-        <div class="form-step">
-          <div class="step-label">
-            <span class="step-num">2</span> Pilih Nominal Diamond
-          </div>
-          <div id="nominalGrid" class="nominal-grid">
-            <!-- Diisi otomatis dari script.js -->
-          </div>
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <!-- Langkah 3: Ringkasan Pesanan -->
+      <section class="card summary-card">
+        <div class="card-header">
+          <span class="step">3</span>
+          <h2>Ringkasan Pesanan</h2>
         </div>
 
-        <!-- Langkah 3: Ringkasan & Konfirmasi -->
-        <div class="summary-box">
+        <div class="summary-list">
           <div class="summary-row">
-            <span>Item Dipilih</span>
-            <strong id="selectedItemName">Belum dipilih</strong>
+            <span>Game</span>
+            <strong id="sumGame">FREE FIRE</strong>
           </div>
           <div class="summary-row">
-            <span>Kode SKU DigiFlazz</span>
-            <code id="selectedSku">-</code>
+            <span>User ID</span>
+            <strong id="sumUserId">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Item</span>
+            <strong id="sumProduct">Belum dipilih</strong>
+          </div>
+          <div class="summary-row">
+            <span>Kode SKU</span>
+            <strong id="sumSku">-</strong>
           </div>
           <div class="summary-row total">
             <span>Total Bayar</span>
-            <strong id="selectedPrice">Rp 0</strong>
+            <strong id="sumPrice">Rp 0</strong>
           </div>
         </div>
 
-        <button type="submit" id="submitOrderBtn" class="submit-btn" disabled>
-          Beli Sekarang
+        <button id="orderBtn" class="btn-primary" type="button">
+          Buat Simulasi Pesanan
         </button>
 
-        <div id="orderResult" class="order-result hidden" role="status"></div>
-      </form>
-    </section>
-  </main>
+        <div id="orderResult" class="result-box hidden"></div>
+      </section>
+    </main>
+  </div>
 
   <script src="script.js"></script>
 </body>
